@@ -2848,16 +2848,6 @@
     "type": "subs",
     "contentSeconds": 1320,
     "assigner": "Evelyn",
-    "notes": [
-      "The phrasing “In XYZ, I’ll talk about…” sounds unnatural here because “In XYZ” establishes a context or framework within which something occurs. The speaker is instead introducing what psychological investment teaches us. The English should reflect this relationship rather than follow the Mandarin sentence structure.",
-      "Here, I believe the speaker is using 員工心理 in a broader, less literal sense. \"Employee psychology\" suggests the study of how employees think and behave, whereas the speaker seems to be referring to employees' psychological well-being. \"Employee mental health\" would therefore be more appropriate in this context.",
-      "Here, I think we can be a little more flexible in how we handle the term 心理投資. Rather than treating “psychological investing” as a fixed term, I've incorporated the concept of investing into the sentence itself. This also allows us to retain the natural progression of the Mandarin, where the speaker builds toward the idea of investing in our psychological well-being.",
-      "Here, I would adjust how you've organized the subtitle lines. Wherever possible, I prefer to keep grammatical units together rather than split them across subtitles. Instead of grouping ideas as AB / AB / BC / BC, I would opt for A / B / B / C. This keeps the main clause intact and allows the contrast to unfold naturally, making the subtitles easier to follow.",
-      "I would avoid the “Better X, Better Y” structure. It feels formulaic and reads more like a marketing slogan than a title. There is a tendency in AI-generated titles to force two related ideas into a symmetrical structure, often at the expense of clarity and naturalness. “How to Ask Better Questions” is more straightforward and gives viewers a clearer idea of what the speaker will actually discuss.",
-      "In the video, he shows the title to the exact article to which is referring on his PPT. (According to the Chicago Manual of Style, article titles should be in quotations. However, since that would put us over the character limit, I would prioritize putting the full title on one line over the quotations.)",
-      "Here, I would suggest staying closer to the original Mandarin sentence structure. The speaker establishes a condition before offering a recommendation. By keeping these ideas within the same sentence, we make the logical relationship between a person's need for control and the leadership style they should develop more explicit. This is a stylistic preference rather than a correction.",
-      "Here, I find the hook somewhat artificial. It takes the speaker's central argument and turns it into a question, rather than starting with a question that someone might genuinely ask. I would suggest starting with a relatable observation or experience that naturally leads into the speaker's explanation. The hook should create curiosity about the subject, rather than presuppose an understanding of it."
-    ],
     "stages": [
       {
         "startAt": "2026-11-19T02:49:00Z",
@@ -2933,6 +2923,16 @@
         ]
       }
     ],
+    "notes": [
+      "The phrasing “In XYZ, I’ll talk about…” sounds unnatural here because “In XYZ” establishes a context or framework within which something occurs. The speaker is instead introducing what psychological investment teaches us. The English should reflect this relationship rather than follow the Mandarin sentence structure.",
+      "Here, I believe the speaker is using 員工心理 in a broader, less literal sense. \"Employee psychology\" suggests the study of how employees think and behave, whereas the speaker seems to be referring to employees' psychological well-being. \"Employee mental health\" would therefore be more appropriate in this context.",
+      "Here, I think we can be a little more flexible in how we handle the term 心理投資. Rather than treating “psychological investing” as a fixed term, I've incorporated the concept of investing into the sentence itself. This also allows us to retain the natural progression of the Mandarin, where the speaker builds toward the idea of investing in our psychological well-being.",
+      "Here, I would adjust how you've organized the subtitle lines. Wherever possible, I prefer to keep grammatical units together rather than split them across subtitles. Instead of grouping ideas as AB / AB / BC / BC, I would opt for A / B / B / C. This keeps the main clause intact and allows the contrast to unfold naturally, making the subtitles easier to follow.",
+      "I would avoid the “Better X, Better Y” structure. It feels formulaic and reads more like a marketing slogan than a title. There is a tendency in AI-generated titles to force two related ideas into a symmetrical structure, often at the expense of clarity and naturalness. “How to Ask Better Questions” is more straightforward and gives viewers a clearer idea of what the speaker will actually discuss.",
+      "In the video, he shows the title to the exact article to which is referring on his PPT. (According to the Chicago Manual of Style, article titles should be in quotations. However, since that would put us over the character limit, I would prioritize putting the full title on one line over the quotations.)",
+      "Here, I would suggest staying closer to the original Mandarin sentence structure. The speaker establishes a condition before offering a recommendation. By keeping these ideas within the same sentence, we make the logical relationship between a person's need for control and the leadership style they should develop more explicit. This is a stylistic preference rather than a correction.",
+      "Here, I find the hook somewhat artificial. It takes the speaker's central argument and turns it into a question, rather than starting with a question that someone might genuinely ask. I would suggest starting with a relatable observation or experience that naturally leads into the speaker's explanation. The hook should create curiosity about the subject, rather than presuppose an understanding of it."
+    ],
     "sourceText": "請 Alex Chen 翻譯人文講堂(心理投資學 - 張家齊) 4個短版, 長度22分, 預計翻譯17時36分 (2天1時36分),  從11/19（四）10:49起算, deadline 為11/23(一)13:35, 謝謝！"
   },
   {
@@ -2951,11 +2951,11 @@
             "name": "北加智慧實驗室",
             "type": "news",
             "startAt": "2026-11-25T01:15:00Z",
+            "deadline": "2026-11-25T03:00:00Z",
             "workMinutes": 55,
             "contentSeconds": 10140,
             "scheduledDate": "2026-11-27",
-            "sourceText": "Alex Chen: 北加智慧實驗室 2:49",
-            "deadline": "2026-11-25T03:00:00Z"
+            "sourceText": "Alex Chen: 北加智慧實驗室 2:49"
           },
           {
             "name": "考績面談",
@@ -2996,7 +2996,50 @@
         "assignee": "Alex Chen",
         "startAt": "2026-11-27T03:15:00Z",
         "deadline": "2026-12-01T06:39:00Z",
-        "workMinutes": 1104
+        "workMinutes": 1104,
+        "extensions": [
+          {
+            "name": "菲眼生日祝福",
+            "type": "news",
+            "startAt": "2026-11-30T00:23:00Z",
+            "workMinutes": 100,
+            "contentSeconds": 5760,
+            "scheduledDate": "2026-11-30",
+            "sourceText": "Alex Chen: 菲眼生日祝福 1:36"
+          },
+          {
+            "name": "菲眼再攜手GMA",
+            "type": "news",
+            "startAt": "2026-11-30T01:50:00Z",
+            "deadline": "2026-11-30T03:14:01Z",
+            "workMinutes": 84,
+            "contentSeconds": 7440,
+            "scheduledDate": "2026-12-01",
+            "sourceText": "Alex Chen: 菲眼再攜手GMA 2:04"
+          },
+          {
+            "name": "福地淨土傳道心",
+            "type": "posts",
+            "startAt": "2026-11-30T03:16:00Z",
+            "workMinutes": 40,
+            "notes": [
+              "Broadened “went around fundraising for Tzu Chi hospitals” to “supported Tzu Chi’s missions for many years,” keeping the focus wider than healthcare and leading more naturally into the mother and son serving at the tea house.",
+              "Rephrased the line to focus on helping descendants understand how their elders contributed to society, emphasizing the recording and passing on of their stories rather than highlighting individual contributions."
+            ],
+            "sourceText": "1.\talex\n11/22福地淨土傳道心\nhttps://www.daai.tv/master/life-wisdom/P90230451?more=true"
+          },
+          {
+            "name": "受證承擔護人間",
+            "type": "posts",
+            "startAt": "2026-11-30T03:27:00Z",
+            "workMinutes": 40,
+            "notes": [
+              "Use “Jiayi” rather than “Chiayi,” and translate 歲末祝福 as “Year-end Blessings Ceremony.”",
+              "Softened the tone of the final reference to the Dharma."
+            ],
+            "sourceText": "7. alex\n11/28受證承擔護人間\nhttps://www.daai.tv/master/life-wisdom/P90230457?more=true"
+          }
+        ]
       }
     ],
     "sourceText": "請\nAlex Chen 翻譯人文講堂(搞懂情緒才能搞定人生 - 蘇予昕) 3 個短版, 長度23分, 預計翻譯18時24分(2天2時24分), 從11/27（五）11:15起算，deadline為12/1(二) 14:39，謝謝！"
