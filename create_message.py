@@ -440,6 +440,49 @@ def format_news_completion_message(task: dict) -> str:
     return f"您好，{news_date.month}/{news_date.day} {name} 英文配音稿及相關檔案已上傳，感恩~"
 
 
+def post_extension_date_text(extension: dict) -> str:
+    scheduled_date = str(extension.get("scheduledDate") or "").strip()
+    if scheduled_date:
+        try:
+            post_date = date.fromisoformat(scheduled_date)
+        except ValueError as exc:
+            raise ValueError("Post extension has an invalid scheduledDate.") from exc
+        return f"{post_date.month}/{post_date.day}"
+
+    source_text = str(extension.get("sourceText") or "")
+    match = re.search(r"(?<!\d)(\d{1,2})/(\d{1,2})(?!\d)", source_text)
+    if not match:
+        raise ValueError("Post extension is missing its publication date.")
+    month, day = (int(part) for part in match.groups())
+    try:
+        date(2000, month, day)
+    except ValueError as exc:
+        raise ValueError("Post extension has an invalid publication date.") from exc
+    return f"{month}/{day}"
+
+
+def format_posts_completion_message(task: dict) -> str:
+    stages = task.get("stages")
+    active_stage = stages[-1] if isinstance(stages, list) and stages else {}
+    extensions = active_stage.get("extensions") if isinstance(active_stage, dict) else None
+    posts = [
+        item for item in (extensions or [])
+        if isinstance(item, dict) and str(item.get("type") or "").strip().lower() == "posts"
+    ]
+    assigner = str(task.get("assigner") or "").strip()
+    if not posts or not assigner:
+        raise ValueError("Task is missing post extensions or an assigner.")
+
+    dates = list(dict.fromkeys(post_extension_date_text(post) for post in posts))
+    if len(dates) == 1:
+        date_text = dates[0]
+    elif len(dates) == 2:
+        date_text = "及".join(dates)
+    else:
+        date_text = f"{'、'.join(dates[:-1])}及{dates[-1]}"
+    return f"{format_mention(assigner)} 好，附上{date_text}人間菩提小編文，謝謝~"
+
+
 def create_message(
     tasks: list[dict],
     msg_type: str,
@@ -463,6 +506,9 @@ def create_message(
     if msg_type == "news-completion":
         task = get_target_task(tasks, task_id)
         return format_news_completion_message(task)
+    if msg_type == "posts-completion":
+        task = get_target_task(tasks, task_id)
+        return format_posts_completion_message(task)
     if msg_type == "task-assignment":
         task = get_target_task(tasks, task_id)
         return format_task_assignment_message(task)

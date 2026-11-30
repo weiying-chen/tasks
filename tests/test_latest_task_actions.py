@@ -40,6 +40,10 @@ class LatestTaskActionsTests(unittest.TestCase):
             view_latest_task.NEWS_COMPLETION_MESSAGE_COPIED_STATUS,
             "Success: News completion message copied to clipboard",
         )
+        self.assertEqual(
+            view_latest_task.POSTS_COMPLETION_MESSAGE_COPIED_STATUS,
+            "Success: Posts completion message copied to clipboard",
+        )
 
     def test_format_status_text_uses_label_colors(self):
         self.assertEqual(view_latest_task.format_status_text("Success: Done"), "\x1b[32mSuccess: Done\x1b[0m")
@@ -377,6 +381,24 @@ class LatestTaskActionsTests(unittest.TestCase):
             ],
         )
 
+    def test_build_message_target_options_includes_posts_completion(self):
+        latest = {
+            "id": "108",
+            "name": "人文講堂(心理投資學 - 張家齊) 4個短版",
+            "assigner": "Evelyn",
+            "stages": [{"extensions": [
+                {"name": "薪火相傳度人間", "type": "posts", "sourceText": "11/17薪火相傳度人間"},
+            ]}],
+        }
+
+        self.assertEqual(
+            view_latest_task.build_message_target_options(latest, input_file="/tmp/tasks.json"),
+            [
+                ("subs-completion", "Subs completion message"),
+                ("posts-completion", "Posts completion message"),
+            ],
+        )
+
     def test_build_message_target_options_hides_deadline_extension_without_today_extensions(self):
         latest = {
             "id": "1",
@@ -662,6 +684,21 @@ class LatestTaskActionsTests(unittest.TestCase):
                 "news-completion",
                 "--task-id",
                 "9",
+            ],
+        )
+
+    def test_build_posts_completion_message_command(self):
+        self.assertEqual(
+            view_latest_task.build_posts_completion_message_command("/tmp", "/tmp/tasks.json", "108"),
+            [
+                "python3",
+                "/tmp/create_message.py",
+                "-i",
+                "/tmp/tasks.json",
+                "--type",
+                "posts-completion",
+                "--task-id",
+                "108",
             ],
         )
 

@@ -52,6 +52,7 @@ SUBS_SUMMARY_MESSAGE_COPIED_STATUS = "Success: Task assignment message copied to
 CONFIRM_DEADLINE_EXTENSION_STATUS = "Success: Confirm deadline extension checked"
 SUBS_INITIATION_MESSAGE_COPIED_STATUS = "Success: Subs initiation message copied to clipboard"
 NEWS_COMPLETION_MESSAGE_COPIED_STATUS = "Success: News completion message copied to clipboard"
+POSTS_COMPLETION_MESSAGE_COPIED_STATUS = "Success: Posts completion message copied to clipboard"
 HANDOFF_MESSAGE_COPIED_STATUS = "Success: Task handed off and assignment message copied to clipboard"
 MONTHLY_REVIEW_SUBMITTED_STATUS = "Success: Monthly review marked as submitted"
 REVIEW_REMINDER_DAYS = 5
@@ -346,6 +347,19 @@ def build_news_completion_message_command(script_dir: str, infile: str, task_id:
     ]
 
 
+def build_posts_completion_message_command(script_dir: str, infile: str, task_id: str) -> list[str]:
+    return [
+        "python3",
+        f"{script_dir}/create_message.py",
+        "-i",
+        infile,
+        "--type",
+        "posts-completion",
+        "--task-id",
+        task_id,
+    ]
+
+
 def build_subs_completion_message_command(
     script_dir: str,
     infile: str,
@@ -617,6 +631,19 @@ def has_scheduled_news_extension(task: dict | None) -> bool:
     )
 
 
+def has_posts_extension(task: dict | None) -> bool:
+    if not isinstance(task, dict):
+        return False
+    stages = task.get("stages")
+    active_stage = stages[-1] if isinstance(stages, list) and stages else {}
+    extensions = active_stage.get("extensions") if isinstance(active_stage, dict) else None
+    return any(
+        isinstance(item, dict)
+        and str(item.get("type") or "").strip().lower() == "posts"
+        for item in (extensions or [])
+    )
+
+
 def build_message_target_options(
     latest_task: dict | None = None,
     input_file: str | None = None,
@@ -649,6 +676,8 @@ def build_message_target_options(
             options.append(("subs-initiation", "Subs initiation message"))
     if mode != "coworker" and has_scheduled_news_extension(latest_task):
         options.append(("news-completion", "News completion message"))
+    if mode != "coworker" and has_posts_extension(latest_task):
+        options.append(("posts-completion", "Posts completion message"))
     return options
 
 
@@ -1620,6 +1649,29 @@ def main():
                                 copy_proc.stdin.write(message_text)
                                 copy_proc.stdin.close()
                             status = format_status_text(NEWS_COMPLETION_MESSAGE_COPIED_STATUS)
+                            status_until = time.time() + STATUS_TTL_SECONDS
+                        elif picked_kind == "posts-completion":
+                            msg_cmd = build_posts_completion_message_command(script_dir, str(in_path.resolve()), latest_id)
+                            msg_proc = subprocess.run(msg_cmd, capture_output=True, text=True)
+                            if msg_proc.returncode != 0:
+                                msg = (msg_proc.stderr or msg_proc.stdout or "Message generation failed").strip()
+                                status = format_status_text(f"Error: {msg}")
+                                status_until = time.time() + STATUS_TTL_SECONDS
+                                continue
+                            message_text = msg_proc.stdout.strip()
+                            if not message_text:
+                                status = format_status_text("Error: Generated message is empty.")
+                                status_until = time.time() + STATUS_TTL_SECONDS
+                                continue
+                            copy_proc = subprocess.Popen(
+                                ["wl-copy"],
+                                stdin=subprocess.PIPE,
+                                text=True,
+                            )
+                            if copy_proc.stdin:
+                                copy_proc.stdin.write(message_text)
+                                copy_proc.stdin.close()
+                            status = format_status_text(POSTS_COMPLETION_MESSAGE_COPIED_STATUS)
                             status_until = time.time() + STATUS_TTL_SECONDS
                         elif picked_kind == "task-assignment":
                             msg_cmd = build_task_assignment_message_command(script_dir, str(in_path.resolve()), latest_id)

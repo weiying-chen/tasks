@@ -38,6 +38,22 @@ class CreateMessageTests(unittest.TestCase):
             "您好，11/13 加薩帳棚拉娜 英文配音稿及相關檔案已上傳，感恩~",
         )
 
+    def test_posts_completion_message_lists_post_dates_and_mentions_assigner(self):
+        tasks = [{
+            "id": "108",
+            "assigner": "Evelyn",
+            "stages": [{"extensions": [
+                {"type": "posts", "name": "薪火相傳度人間", "sourceText": "1. alex\\n11/17薪火相傳度人間"},
+                {"type": "news", "name": "新聞", "scheduledDate": "2026-11-19"},
+                {"type": "posts", "name": "承師慧命愛相連", "sourceText": "7. alex\\n11/21承師慧命愛相連"},
+            ]}],
+        }]
+
+        self.assertEqual(
+            create_message.create_message(tasks, msg_type="posts-completion"),
+            "@Evelyn 好，附上11/17及11/21人間菩提小編文，謝謝~",
+        )
+
     def test_format_mention_prefixes_names_once(self):
         self.assertEqual(create_message.format_mention("Evelyn"), "@Evelyn")
         self.assertEqual(create_message.format_mention("@Evelyn"), "@Evelyn")
