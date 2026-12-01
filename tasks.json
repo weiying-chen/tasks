@@ -2983,6 +2983,17 @@
         "workMinutes": 266
       }
     ],
+    "notes": [
+      "Simplified the translation to give viewers more time to read and process the subtitle without losing meaning.",
+      "Included the literal meaning of the Chinese name “powder cyst” to explain its connection to the cyst’s contents, and put “in Chinese” in parentheses as an editorial clarification.",
+      "Used “in which case” to connect the surrounding-skin condition more directly to the recommendation to drain the cyst.",
+      "Simplified “pus and infected material” to “pus,” since the speaker appears to be referring to the same substance.",
+      "Simplified the medical terminology and explained how the cyst formed from oil-gland secretions building up beneath the skin, making the explanation clearer for a general audience.",
+      "Changed the title to the more direct, viewer-focused “Why You Shouldn’t Ignore a Cyst.”",
+      "Rephrased the line to clarify that the examination needed to cover more than just her leg.",
+      "Framed the title as a question to highlight the unexpected connection between neck problems and leg numbness and give viewers a clear reason to watch.",
+      "Used the active voice in “They couldn’t get a blood oxygen reading” for a more natural, conversational explanation."
+    ],
     "sourceText": "已完成人文講堂(金錢教育是人生必修課 - 馬哈) 4個短版，我接下來要翻譯3集大愛醫生館（擠爆粉瘤 + 牽「頸椎」動全身 + 脾腎俱裂），片長共5分32秒，預計做4時26分，從11/26（四）15:49起算，deadline為11/27（五）11:15，謝謝。"
   },
   {
@@ -3022,22 +3033,51 @@
             "type": "posts",
             "startAt": "2026-11-30T03:16:00Z",
             "workMinutes": 40,
+            "sourceText": "1.\talex\n11/22福地淨土傳道心\nhttps://www.daai.tv/master/life-wisdom/P90230451?more=true",
             "notes": [
               "Broadened “went around fundraising for Tzu Chi hospitals” to “supported Tzu Chi’s missions for many years,” keeping the focus wider than healthcare and leading more naturally into the mother and son serving at the tea house.",
               "Rephrased the line to focus on helping descendants understand how their elders contributed to society, emphasizing the recording and passing on of their stories rather than highlighting individual contributions."
-            ],
-            "sourceText": "1.\talex\n11/22福地淨土傳道心\nhttps://www.daai.tv/master/life-wisdom/P90230451?more=true"
+            ]
           },
           {
             "name": "受證承擔護人間",
             "type": "posts",
             "startAt": "2026-11-30T03:27:00Z",
             "workMinutes": 40,
+            "sourceText": "7. alex\n11/28受證承擔護人間\nhttps://www.daai.tv/master/life-wisdom/P90230457?more=true",
             "notes": [
               "Use “Jiayi” rather than “Chiayi,” and translate 歲末祝福 as “Year-end Blessings Ceremony.”",
               "Softened the tone of the final reference to the Dharma."
-            ],
-            "sourceText": "7. alex\n11/28受證承擔護人間\nhttps://www.daai.tv/master/life-wisdom/P90230457?more=true"
+            ]
+          },
+          {
+            "name": "華府周六人校課",
+            "type": "news",
+            "startAt": "2026-12-01T00:18:00Z",
+            "workMinutes": 140,
+            "contentSeconds": 8580,
+            "scheduledDate": "2026-12-01",
+            "sourceText": "Alex Chen: 華府周六人校課 2:23"
+          },
+          {
+            "name": "華府食物傳愛",
+            "type": "news",
+            "startAt": "2026-12-01T02:28:00Z",
+            "deadline": "2026-12-01T03:46:51Z",
+            "workMinutes": 78,
+            "contentSeconds": 8160,
+            "scheduledDate": "2026-12-02",
+            "sourceText": "Alex Chen: 華府食物傳愛 2:16"
+          },
+          {
+            "name": "紐西蘭助學",
+            "type": "news",
+            "startAt": "2026-12-01T03:49:00Z",
+            "deadline": "2026-12-01T05:55:33Z",
+            "workMinutes": 66,
+            "contentSeconds": 4920,
+            "scheduledDate": "2026-12-02",
+            "sourceText": "Alex Chen: 紐西蘭助學 1:22"
           }
         ]
       }
