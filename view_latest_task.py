@@ -714,8 +714,9 @@ def build_message_target_options(
             pass
         else:
             stage_name = str(get_task_stage(latest_task) or "translate").strip().lower()
-            if mode == "personal" and stage_name == "translate":
+            if mode == "personal":
                 options.append(("subs-draft-submission", "Subs draft submission message"))
+                options.append(("subs-final-submission", "Subs final submission message"))
             elif mode == "coworker" and stage_name in {"edit", "finalize"}:
                 options.append(("subs-final-submission", "Subs final submission message"))
     return options
