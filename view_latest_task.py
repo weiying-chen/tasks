@@ -28,6 +28,7 @@ from create_message import (
     is_self_owned_task,
     parse_deadline_transition_message,
     parse_task_assignment_task_name,
+    parse_short_clip_task_name,
 )
 from text_to_json import format_known_program_pipe_titles, next_numeric_task_id, normalize_task_shape
 from task_titles import extract_subs_task_name
@@ -53,6 +54,8 @@ CONFIRM_DEADLINE_EXTENSION_STATUS = "Success: Confirm deadline extension checked
 SUBS_INITIATION_MESSAGE_COPIED_STATUS = "Success: Subs initiation message copied to clipboard"
 NEWS_COMPLETION_MESSAGE_COPIED_STATUS = "Success: News completion message copied to clipboard"
 POSTS_COMPLETION_MESSAGE_COPIED_STATUS = "Success: Posts completion message copied to clipboard"
+SUBS_DRAFT_SUBMISSION_MESSAGE_COPIED_STATUS = "Success: Subs draft submission message copied to clipboard"
+SUBS_FINAL_SUBMISSION_MESSAGE_COPIED_STATUS = "Success: Subs final submission message copied to clipboard"
 HANDOFF_MESSAGE_COPIED_STATUS = "Success: Task handed off and assignment message copied to clipboard"
 MONTHLY_REVIEW_SUBMITTED_STATUS = "Success: Monthly review marked as submitted"
 REVIEW_REMINDER_DAYS = 5
@@ -355,6 +358,32 @@ def build_posts_completion_message_command(script_dir: str, infile: str, task_id
         infile,
         "--type",
         "posts-completion",
+        "--task-id",
+        task_id,
+    ]
+
+
+def build_subs_draft_submission_message_command(script_dir: str, infile: str, task_id: str) -> list[str]:
+    return [
+        "python3",
+        f"{script_dir}/create_message.py",
+        "-i",
+        infile,
+        "--type",
+        "subs-draft-submission",
+        "--task-id",
+        task_id,
+    ]
+
+
+def build_subs_final_submission_message_command(script_dir: str, infile: str, task_id: str) -> list[str]:
+    return [
+        "python3",
+        f"{script_dir}/create_message.py",
+        "-i",
+        infile,
+        "--type",
+        "subs-final-submission",
         "--task-id",
         task_id,
     ]
@@ -678,6 +707,17 @@ def build_message_target_options(
         options.append(("news-completion", "News completion message"))
     if mode != "coworker" and has_posts_extension(latest_task):
         options.append(("posts-completion", "Posts completion message"))
+    if isinstance(latest_task, dict) and get_task_type(latest_task) == "subs":
+        try:
+            parse_short_clip_task_name(str(latest_task.get("name") or ""))
+        except ValueError:
+            pass
+        else:
+            stage_name = str(get_task_stage(latest_task) or "translate").strip().lower()
+            if mode == "personal" and stage_name == "translate":
+                options.append(("subs-draft-submission", "Subs draft submission message"))
+            elif mode == "coworker" and stage_name in {"edit", "finalize"}:
+                options.append(("subs-final-submission", "Subs final submission message"))
     return options
 
 
@@ -1672,6 +1712,38 @@ def main():
                                 copy_proc.stdin.write(message_text)
                                 copy_proc.stdin.close()
                             status = format_status_text(POSTS_COMPLETION_MESSAGE_COPIED_STATUS)
+                            status_until = time.time() + STATUS_TTL_SECONDS
+                        elif picked_kind in {"subs-draft-submission", "subs-final-submission"}:
+                            if picked_kind == "subs-draft-submission":
+                                msg_cmd = build_subs_draft_submission_message_command(
+                                    script_dir, str(in_path.resolve()), latest_id
+                                )
+                                copied_status = SUBS_DRAFT_SUBMISSION_MESSAGE_COPIED_STATUS
+                            else:
+                                msg_cmd = build_subs_final_submission_message_command(
+                                    script_dir, str(in_path.resolve()), latest_id
+                                )
+                                copied_status = SUBS_FINAL_SUBMISSION_MESSAGE_COPIED_STATUS
+                            msg_proc = subprocess.run(msg_cmd, capture_output=True, text=True)
+                            if msg_proc.returncode != 0:
+                                msg = (msg_proc.stderr or msg_proc.stdout or "Message generation failed").strip()
+                                status = format_status_text(f"Error: {msg}")
+                                status_until = time.time() + STATUS_TTL_SECONDS
+                                continue
+                            message_text = msg_proc.stdout.strip()
+                            if not message_text:
+                                status = format_status_text("Error: Generated message is empty.")
+                                status_until = time.time() + STATUS_TTL_SECONDS
+                                continue
+                            copy_proc = subprocess.Popen(
+                                ["wl-copy"],
+                                stdin=subprocess.PIPE,
+                                text=True,
+                            )
+                            if copy_proc.stdin:
+                                copy_proc.stdin.write(message_text)
+                                copy_proc.stdin.close()
+                            status = format_status_text(copied_status)
                             status_until = time.time() + STATUS_TTL_SECONDS
                         elif picked_kind == "task-assignment":
                             msg_cmd = build_task_assignment_message_command(script_dir, str(in_path.resolve()), latest_id)

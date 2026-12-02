@@ -296,6 +296,42 @@ def parse_task_assignment_task_name(task_name: str) -> tuple[str, str, list[str]
     return count, program, episodes
 
 
+def parse_short_clip_task_name(task_name: str) -> tuple[str, int]:
+    match = re.match(
+        r"^\s*(?P<program>.+?)\s*[（(](?P<title>.+?)[）)]\s*"
+        r"(?P<count>\d+)\s*個\s*短版\s*$",
+        str(task_name or ""),
+    )
+    if not match:
+        raise ValueError("Task name does not match the short-clip naming pattern.")
+    program = match.group("program").strip()
+    title = match.group("title").strip()
+    count = int(match.group("count"))
+    if not program or not title or count <= 0:
+        raise ValueError("Task name is missing its programme, title, or clip count.")
+    return f"{program}_{title}", count
+
+
+def short_clip_submission_filenames(task: dict) -> list[str]:
+    task_name = str(task.get("name") or "").strip()
+    if not task_name:
+        raise ValueError("Task is missing its name.")
+    base_name, count = parse_short_clip_task_name(task_name)
+    return [f"『{base_name} [{index}]』" for index in range(1, count + 1)]
+
+
+def format_subs_draft_submission_message(task: dict) -> str:
+    filenames = short_clip_submission_filenames(task)
+    filename_list = "\n\n".join(filenames)
+    return f"翻譯好，\n\n{filename_list}\n\n謝謝~"
+
+
+def format_subs_final_submission_message(task: dict) -> str:
+    filenames = short_clip_submission_filenames(task)
+    filename_list = "\n\n".join(filenames)
+    return f"附上\n\n{filename_list}\n\n的定稿及相關圖片。謝謝~"
+
+
 def task_assignment_action_text(task: dict) -> str:
     stage = str(get_task_stage(task) or "").strip().lower()
     if stage == "edit":
@@ -509,6 +545,12 @@ def create_message(
     if msg_type == "posts-completion":
         task = get_target_task(tasks, task_id)
         return format_posts_completion_message(task)
+    if msg_type == "subs-draft-submission":
+        task = get_target_task(tasks, task_id)
+        return format_subs_draft_submission_message(task)
+    if msg_type == "subs-final-submission":
+        task = get_target_task(tasks, task_id)
+        return format_subs_final_submission_message(task)
     if msg_type == "task-assignment":
         task = get_target_task(tasks, task_id)
         return format_task_assignment_message(task)
