@@ -3078,6 +3078,16 @@
             "contentSeconds": 4920,
             "scheduledDate": "2026-12-02",
             "sourceText": "Alex Chen: 紐西蘭助學 1:22"
+          },
+          {
+            "name": "華府攜手食物銀行",
+            "type": "news",
+            "startAt": "2026-12-02T00:20:00Z",
+            "deadline": "2026-12-02T01:17:56Z",
+            "workMinutes": 57,
+            "contentSeconds": 8640,
+            "scheduledDate": "2026-12-03",
+            "sourceText": "Alex Chen: 華府攜手食物銀行 2:24"
           }
         ]
       }
