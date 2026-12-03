@@ -86,8 +86,10 @@ def parse_subs_input(text: str, year: int, task_id: str):
     work_minutes = int(work.group(1)) * 60 + int(work.group(2) or 0)
 
     start = re.search(
-        r"(?:(?:從|由)\s*)?(\d{1,2}/\d{1,2})\s*(?:[（(][^）)]*[）)])?\s*(\d{1,2}:\d{2})\s*(?:起算|開始算)",
+        r"(?:(從|由)\s*)?(\d{1,2}/\d{1,2})\s*(?:[（(][^）)]*[）)])?\s*(\d{1,2}:\d{2})\s*"
+        r"(?:起算|開始算|(?(1)(?=[,，]?\s*deadline\b)|(?!)))",
         text,
+        flags=re.I,
     )
     dl = re.search(
         r"deadline\s*(?:為)?\s*(\d{1,2}/\d{1,2})\s*(?:[（(][^）)]*[）)])?\s*(\d{1,2}:\d{2})",
@@ -103,7 +105,7 @@ def parse_subs_input(text: str, year: int, task_id: str):
         "workMinutes": work_minutes,
     }
     if start and dl:
-        created_at = parse_datetime(start.group(1), start.group(2), year)
+        created_at = parse_datetime(start.group(2), start.group(3), year)
         pm_deadline = parse_datetime(dl.group(1), dl.group(2), year)
         stage["startAt"] = created_at
         stage["deadline"] = pm_deadline

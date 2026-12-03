@@ -7,6 +7,20 @@ from task_stages import get_task_content_seconds, get_task_type, get_task_work_m
 
 
 class TextToJsonTests(unittest.TestCase):
+    def test_subs_start_can_end_with_comma_before_deadline(self):
+        for comma in (",", "，"):
+            with self.subTest(comma=comma):
+                message = (
+                    "請 Alex Chen 翻譯人文講堂(植物是人類的好朋友 - 鐘秀媚) 5個短版, "
+                    "長度21分, 預計翻譯16時48分(2天48分), "
+                    f"從12/2（三）16:44{comma} deadline 為12/7(一)8:32, 謝謝！"
+                )
+                task, = text_to_json.parse_source_text(message, [], 2026)
+                stage = task["stages"][0]
+                self.assertEqual(stage["startAt"], "2026-12-02T08:44:00Z")
+                self.assertEqual(stage["deadline"], "2026-12-07T00:32:00Z")
+                self.assertEqual(stage["workMinutes"], 1008)
+
     def test_personal_task_assignee_is_always_alex(self):
         task = {"stages": [{"name": "translate", "workMinutes": 120}]}
 
