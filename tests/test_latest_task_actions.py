@@ -420,6 +420,8 @@ class LatestTaskActionsTests(unittest.TestCase):
             ),
             [
                 ("subs-completion", "Subs completion message"),
+                ("subs-draft-submission", "Subs draft submission message"),
+                ("subs-final-submission", "Subs final submission message"),
             ],
         )
 
