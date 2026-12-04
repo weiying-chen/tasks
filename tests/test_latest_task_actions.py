@@ -887,9 +887,14 @@ class LatestTaskActionsTests(unittest.TestCase):
         self.assertEqual(len(tasks[0]["stages"][0]["extensions"]), 1)
 
     def test_parse_next_task_clipboard_payload_plain_name(self):
-        assignee, name = view_latest_task.parse_next_task_clipboard_payload("Alex | 新任務")
+        task_name = "人文講堂(教你輕鬆完勝年節焦慮 - 吳姵瑩) 3個短版"
+        assignee, name = view_latest_task.parse_next_task_clipboard_payload(task_name)
         self.assertIsNone(assignee)
-        self.assertEqual(name, "Alex | 新任務")
+        self.assertEqual(name, task_name)
+
+    def test_parse_next_task_clipboard_payload_rejects_non_task_text(self):
+        with self.assertRaisesRegex(ValueError, "recognizable subtitle task name"):
+            view_latest_task.parse_next_task_clipboard_payload("謝謝~")
 
     def test_parse_next_task_clipboard_payload_extracts_name_from_subs_block(self):
         clipboard_text = """請
