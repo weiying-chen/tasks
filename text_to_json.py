@@ -221,7 +221,7 @@ def normalize_posts_owner_line(text: str) -> str:
 def parse_posts_input(text: str, owner_filter: str):
     tasks = []
     now_iso = start_iso_now()
-    default_work_minutes = 60  # Raw 1 hour; extension factor is applied in view/message rendering
+    default_work_minutes = 40
 
     lines = [line.rstrip() for line in text.splitlines()]
     i = 0
@@ -686,6 +686,8 @@ def normalize_task_shape(task):
 
 
 def apply_extension_work_rule(task: dict) -> None:
+    if task.get("type") == "posts":
+        return
     stages = task.get("stages")
     if isinstance(stages, list):
         for stage in stages:

@@ -74,7 +74,7 @@ class TextToJsonTests(unittest.TestCase):
         extensions = tasks[0]["stages"][0]["extensions"]
         self.assertEqual(len(extensions), 1)
         self.assertEqual(extensions[0]["name"], "崇德感恩傳善念")
-        self.assertEqual(extensions[0]["workMinutes"], 50)
+        self.assertEqual(extensions[0]["workMinutes"], 40)
 
     def test_parse_posts_only_keeps_alex(self):
         text = (
@@ -88,7 +88,7 @@ class TextToJsonTests(unittest.TestCase):
         tasks = text_to_json.parse_posts_input(text, "alex")
         self.assertEqual(len(tasks), 1)
         self.assertEqual(tasks[0]["name"], "無私大愛結好緣")
-        self.assertEqual(get_task_work_minutes(tasks[0]), 60)
+        self.assertEqual(get_task_work_minutes(tasks[0]), 40)
         self.assertEqual(get_task_type(tasks[0]), "posts")
         self.assertNotIn("assigner", tasks[0])
 
@@ -105,7 +105,7 @@ class TextToJsonTests(unittest.TestCase):
             tasks[0]["name"],
             "Reducing Brain Age to Prevent Dementia (人文講堂 - 養腦 防失智 - 曾文毅 [2])",
         )
-        self.assertEqual(get_task_work_minutes(tasks[0]), 60)
+        self.assertEqual(get_task_work_minutes(tasks[0]), 40)
         self.assertEqual(get_task_type(tasks[0]), "posts")
 
     def test_parse_news_only_keeps_alex_chen(self):
