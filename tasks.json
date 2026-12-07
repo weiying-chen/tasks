@@ -3099,6 +3099,13 @@
         ]
       }
     ],
+    "notes": [
+      "Omitted the incidental name Mr. Wang in the hypothetical example and used “Imagine you have a neighbor” to make the setup immediately clear.",
+      "Shortened the self-question to “Am I so petty that I can't be happy for others?” to give viewers more time to read.",
+      "Used “masculine qualities” to describe traits and behaviors such as reason, strength, efficiency, and speed.",
+      "Retitled the episode “Learning to Feel Again” to reflect its broader theme of learning to suppress emotions and reconnecting with them.",
+      "Rendered 每天在重複這樣子的模式 as “This happened on a daily basis” to convey the recurring behavior naturally."
+    ],
     "sourceText": "請\nAlex Chen 翻譯人文講堂(搞懂情緒才能搞定人生 - 蘇予昕) 3 個短版, 長度23分, 預計翻譯18時24分(2天2時24分), 從11/27（五）11:15起算，deadline為12/1(二) 14:39，謝謝！"
   },
   {
@@ -3128,7 +3135,50 @@
         "assignee": "Alex Chen",
         "startAt": "2026-12-07T00:32:00Z",
         "deadline": "2026-12-08T07:08:00Z",
-        "workMinutes": 816
+        "workMinutes": 816,
+        "extensions": [
+          {
+            "name": "墨希望教室首畢典",
+            "type": "news",
+            "startAt": "2026-12-07T00:37:00Z",
+            "deadline": "2026-12-07T02:00:04Z",
+            "workMinutes": 83,
+            "contentSeconds": 7980,
+            "scheduledDate": "2026-12-07",
+            "sourceText": "Alex Chen：墨希望教室首畢典 2:13"
+          },
+          {
+            "name": "尼縫紉一把米",
+            "type": "news",
+            "startAt": "2026-12-07T02:00:00Z",
+            "deadline": "2026-12-07T03:34:17Z",
+            "workMinutes": 94,
+            "contentSeconds": 7320,
+            "scheduledDate": "2026-12-08",
+            "sourceText": "Alex Chen：尼縫紉一把米 2:02"
+          },
+          {
+            "name": "心光相映利人群",
+            "type": "posts",
+            "startAt": "2026-12-07T03:41:00Z",
+            "workMinutes": 40,
+            "sourceText": "2.\talex\n11/30心光相映利人群\nhttps://www.daai.tv/master/life-wisdom/P90230459?more=true",
+            "notes": [
+              "Focused the ending on how a peaceful society starts with one person and one family inspiring their neighbors to do good, echoing how Tu Maoxing and his wife brought more people into Tzu Chi."
+            ]
+          },
+          {
+            "name": "弘法利生菩薩道",
+            "type": "posts",
+            "startAt": "2026-12-07T05:04:00Z",
+            "workMinutes": 40,
+            "sourceText": "1.\talex\n12/1弘法利生菩薩道\nhttps://www.daai.tv/master/life-wisdom/P90230460?more=true",
+            "notes": [
+              "Named Taichung and Yunlin so local viewers could recognize an event they may have attended. Keep the location list short when many areas are involved.",
+              "Reframed “passing on the Tzu Chi spirit” as loving our children and grandchildren and teaching them to give, reflecting the Master's point that teaching them to do good is how blessings are passed down."
+            ]
+          }
+        ]
       }
     ],
     "sourceText": "請 Alex Chen 翻譯人文講堂(教你輕鬆完勝年節焦慮 - 吳姵瑩) 3 個短版, 長度17分, 預計翻譯13時36分(1天5時36分), 從12/7（一）08:32起算，deadline為12/8(二) 15:08，謝謝！"
