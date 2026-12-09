@@ -1153,7 +1153,9 @@ def render_task_block(
                     show_subtask_assignment_fields,
                 )
         if past_items:
-            lines.extend(["", bold(f"Past extensions ({len(past_items)})")])
+            if lines[-1] != "":
+                lines.append("")
+            lines.append(bold(f"Past extensions ({len(past_items)})"))
             if show_past_extensions:
                 lines.append("")
                 for item in past_items:

@@ -9,6 +9,14 @@ import view_latest_task
 
 
 class LatestTaskViewTests(unittest.TestCase):
+    def test_past_extensions_leaves_one_blank_line_after_notes(self):
+        now = datetime(2026, 12, 9, 12, tzinfo=timezone(timedelta(hours=8)))
+        tasks = [{"notes": ["Main task note"], "stages": [{"extensions": [
+            {"name": "Earlier post", "startAt": "2026-12-08T01:00:00Z"},
+        ]}]}]
+        view = self.strip_ansi(view_latest_task.build_task_view(tasks, now_local=now))
+        self.assertIn("• Main task note\n\nPast extensions (1)", view)
+
     def test_past_extensions_are_collapsed_by_default(self):
         now = datetime(2026, 12, 9, 12, tzinfo=timezone(timedelta(hours=8)))
         tasks = [{"id": "1", "stages": [{"extensions": [
