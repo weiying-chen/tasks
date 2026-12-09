@@ -359,7 +359,7 @@ class TextToJsonTests(unittest.TestCase):
         parsed = text_to_json.parse_source_text(text, [], 2026)
         task = parsed[0]
         self.assertEqual(task["name"], "大愛學漢醫 (排氣不停 中醫有解)")
-        self.assertEqual(task["assigner"], "Syharn Shen")
+        self.assertEqual(task["assigner"], "Evelyn")
         self.assertEqual(get_task_work_minutes(task), 576)
         self.assertEqual(get_task_content_seconds(task), 720)
         self.assertNotIn("deadline", normalize_stages(task)[0])
@@ -378,7 +378,7 @@ class TextToJsonTests(unittest.TestCase):
         text = "請 Alex Chen 翻譯以下節目部選的大愛學漢醫，片長12分，預計做9小時36分，謝謝："
         parsed = text_to_json.parse_source_text(text, [], 2026)
         self.assertEqual(parsed[0]["name"], "大愛學漢醫")
-        self.assertEqual(parsed[0]["assigner"], "Syharn Shen")
+        self.assertEqual(parsed[0]["assigner"], "Evelyn")
 
     def test_parse_source_text_subs_accepts_spaced_weekday_parentheses(self):
         text = (
@@ -544,7 +544,7 @@ class TextToJsonTests(unittest.TestCase):
                 ("人文講堂", "Evelyn"),
                 ("心靈講座", "Evelyn"),
                 ("大愛全紀實", "Evelyn"),
-                ("大愛學漢醫", "Syharn Shen"),
+                ("大愛學漢醫", "Evelyn"),
                 ("報獎戲劇字幕和劇本", "Syharn Shen"),
                 ("日日有新知", "Elijah Salie"),
                 ("集日日有新知", "Elijah Salie"),
