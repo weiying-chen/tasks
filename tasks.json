@@ -3177,6 +3177,24 @@
               "Named Taichung and Yunlin so local viewers could recognize an event they may have attended. Keep the location list short when many areas are involved.",
               "Reframed “passing on the Tzu Chi spirit” as loving our children and grandchildren and teaching them to give, reflecting the Master's point that teaching them to do good is how blessings are passed down."
             ]
+          },
+          {
+            "name": "尼社工系家訪",
+            "type": "news",
+            "startAt": "2026-12-09T00:40:00Z",
+            "workMinutes": 120,
+            "contentSeconds": 7320,
+            "scheduledDate": "2026-12-10",
+            "sourceText": "Alex Chen：尼社工系家訪 2:02"
+          },
+          {
+            "name": "提娃那慈少備餐",
+            "type": "news",
+            "startAt": "2026-12-09T02:27:00Z",
+            "workMinutes": 140,
+            "contentSeconds": 9300,
+            "scheduledDate": "2026-12-11",
+            "sourceText": "Alex Chen：提娃那慈少備餐 2:35"
           }
         ]
       }
