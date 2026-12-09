@@ -209,6 +209,8 @@ def build_actions_line(
     }
     order = [key for key in ALL_ACTIONS if key in allowed and not (mode == "personal" and key == "s")]
     if shortcuts_screen:
+        for key in ("p", "n"):
+            labels[key] = color("go to ", MAGENTA) + labels[key] + color(" task", MAGENTA)
         return '\n'.join([
             bold("Actions"), "",
             *(labels[key] for key in order),

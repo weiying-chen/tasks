@@ -19,6 +19,11 @@ class LatestTaskViewTests(unittest.TestCase):
         ))
         self.assertTrue(shortcuts.startswith("Actions\n"))
         self.assertIn("\ncreate task\n", shortcuts)
+        self.assertIn("\ngo to previous task\n", shortcuts)
+        older_shortcuts = self.strip_ansi(view_latest_task.build_task_view(
+            tasks, task_id="1", show_navigation=True, show_shortcuts=True,
+        ))
+        self.assertIn("\ngo to next task\n", older_shortcuts)
         self.assertTrue(shortcuts.endswith("\nback to task\n"))
         self.assertNotIn("Name:", shortcuts)
 
