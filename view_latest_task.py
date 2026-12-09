@@ -72,7 +72,7 @@ STATUS_LABEL_COLORS = {
 
 PERSONAL_ACTIONS = ("t", "h", "e", "f", "v", "r", "q")
 COWORKER_ACTIONS = ("t", "a", "s", "d", "q")
-ALL_ACTIONS = ("t", "h", "a", "s", "e", "f", "d", "v", "m", "r", "p", "n", "q")
+ALL_ACTIONS = ("t", "h", "a", "s", "e", "f", "d", "v", "m", "r", "x", "p", "n", "q")
 
 
 def review_state_path() -> Path:
@@ -160,6 +160,8 @@ def build_actions_line(
     review_pending: bool = False,
     can_go_previous: bool = False,
     can_go_next: bool = False,
+    has_past_extensions: bool = False,
+    show_past_extensions: bool = False,
 ) -> str:
     mode = detect_action_mode(input_file)
     allowed = set(allowed_actions_for_mode(mode))
@@ -168,6 +170,8 @@ def build_actions_line(
         allowed.add("p")
     if can_go_next:
         allowed.add("n")
+    if has_past_extensions:
+        allowed.add("x")
     if "f" in allowed and latest_news_extension(selected_task) is None:
         allowed.discard("f")
     if "h" in allowed and not can_handoff_task(selected_task, input_file=input_file):
@@ -190,6 +194,11 @@ def build_actions_line(
         "f": color('set news ', MAGENTA) + color('f', GREEN) + color('inish time', MAGENTA),
         "p": color('p', GREEN) + color('revious', MAGENTA),
         "n": color('n', GREEN) + color('ext', MAGENTA),
+        "x": (
+            color('collapse past e', MAGENTA) + color('x', GREEN) + color('tensions', MAGENTA)
+            if show_past_extensions
+            else color('e', MAGENTA) + color('x', GREEN) + color('pand past extensions', MAGENTA)
+        ),
         "d": color('confirm ', MAGENTA) + color('d', GREEN) + color('eadline extension', MAGENTA),
         "v": color('toggle ', MAGENTA) + color('v', GREEN) + color('iew notes', MAGENTA),
         "m": color('copy ', MAGENTA) + color('m', GREEN) + color('essage', MAGENTA),
@@ -1068,6 +1077,8 @@ def render_task_block(
     show_notes: bool,
     show_subtask_assignment_fields: bool,
     monthly_review_reminder: str | None = None,
+    show_past_extensions: bool = False,
+    past_items: list[dict] | None = None,
 ) -> None:
     created_base = task_base_created_local(task)
     created = next_work_start(created_base) if created_base is not None else None
@@ -1141,6 +1152,15 @@ def render_task_block(
                     show_notes,
                     show_subtask_assignment_fields,
                 )
+        if past_items:
+            lines.extend(["", bold(f"Past extensions ({len(past_items)})")])
+            if show_past_extensions:
+                lines.append("")
+                for item in past_items:
+                    render_extension_block(
+                        lines, item, now_local, show_subtask_notes,
+                        show_notes, show_subtask_assignment_fields,
+                    )
 
 
 def build_task_view(
@@ -1153,6 +1173,7 @@ def build_task_view(
     input_file: str | None = None,
     submitted_review_months: set[str] | None = None,
     show_navigation: bool = False,
+    show_past_extensions: bool = False,
 ) -> str:
     if now_local is None:
         now_local = datetime.now(TZ_TAIPEI)
@@ -1183,6 +1204,11 @@ def build_task_view(
             f"Monthly review due by {due.strftime('%Y-%m-%d')} "
             "(not yet submitted)"
         )
+    past_items = [
+        item for item in stage_extension_items(selected)
+        if isinstance(item.get("startAt"), str) and item["startAt"].strip()
+        and to_local(item["startAt"]).date() < now_local.date()
+    ]
     render_task_block(
         lines,
         selected,
@@ -1192,6 +1218,8 @@ def build_task_view(
         show_notes,
         show_subtask_assignment_fields,
         review_reminder,
+        show_past_extensions=show_past_extensions,
+        past_items=past_items,
     )
     if status:
         if not lines or lines[-1] != '':
@@ -1203,6 +1231,8 @@ def build_task_view(
     lines.append(build_actions_line(
         input_file, selected_task=selected, review_pending=review_pending,
         can_go_previous=previous_id is not None, can_go_next=next_id is not None,
+        has_past_extensions=show_navigation and bool(past_items),
+        show_past_extensions=show_past_extensions,
     ))
     return '\n'.join(lines).rstrip() + '\n'
 
@@ -1264,6 +1294,7 @@ def main():
     monthly_review_state = review_state_path()
 
     show_notes = False
+    show_past_extensions = False
     input_file = str(in_path.resolve())
     base_allowed_actions = set(allowed_actions_for_mode(detect_action_mode(input_file)))
     selected_id = args.id
@@ -1280,6 +1311,7 @@ def main():
             input_file=input_file,
             submitted_review_months=load_submitted_review_months(monthly_review_state),
             show_navigation=not args.once,
+            show_past_extensions=show_past_extensions,
         )
 
     if args.once:
@@ -1330,6 +1362,7 @@ def main():
                         previous_id, next_id = task_neighbors(tasks, selected, args.program)
                         destination = previous_id if ch in (b"p", b"[") else next_id
                         if destination:
+                            show_past_extensions = False
                             default_task = get_view_task(tasks, task_id=args.id, program=args.program)
                             selected_id = args.id if default_task and default_task.get("id") == destination else destination
                             status = ""
@@ -1339,6 +1372,9 @@ def main():
                 if not should_accept_action(ch, last_action, action_at):
                     continue
                 last_action = (ch, action_at)
+                if ch == b"x":
+                    show_past_extensions = not show_past_extensions
+                    continue
                 if ch == b"r" and "r" in base_allowed_actions:
                     now_local = datetime.now(TZ_TAIPEI)
                     submitted = load_submitted_review_months(monthly_review_state)

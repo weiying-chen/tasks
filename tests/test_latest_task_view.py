@@ -9,6 +9,24 @@ import view_latest_task
 
 
 class LatestTaskViewTests(unittest.TestCase):
+    def test_past_extensions_are_collapsed_by_default(self):
+        now = datetime(2026, 12, 9, 12, tzinfo=timezone(timedelta(hours=8)))
+        tasks = [{"id": "1", "stages": [{"extensions": [
+            {"name": "Earlier post", "startAt": "2026-12-08T01:00:00Z", "workMinutes": 40},
+            {"name": "Today's post", "startAt": "2026-12-09T01:00:00Z", "workMinutes": 40},
+        ]}]}]
+        collapsed = self.strip_ansi(view_latest_task.build_task_view(tasks, now_local=now))
+        self.assertIn("Past extensions (1)", collapsed)
+        self.assertIn("Today's post", collapsed)
+        self.assertNotIn("Earlier post", collapsed)
+        expanded = view_latest_task.build_task_view(tasks, now_local=now, show_past_extensions=True)
+        self.assertIn("Earlier post", expanded)
+        interactive = self.strip_ansi(view_latest_task.build_task_view(
+            tasks, now_local=now, show_navigation=True,
+        ))
+        self.assertIn("expand past extensions | quit", interactive)
+        self.assertNotIn("x to expand", interactive)
+
     @staticmethod
     def strip_ansi(text: str) -> str:
         return re.sub(r"\x1b\[[0-9;]*m", "", text)
