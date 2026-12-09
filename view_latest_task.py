@@ -194,8 +194,8 @@ def build_actions_line(
         ),
         "e": color('add ', MAGENTA) + color('e', GREEN) + color('xtensions', MAGENTA),
         "f": color('set news ', MAGENTA) + color('f', GREEN) + color('inish time', MAGENTA),
-        "p": color('p', GREEN) + color('revious', MAGENTA),
-        "n": color('n', GREEN) + color('ext', MAGENTA),
+        "p": color('go to ', MAGENTA) + color('p', GREEN) + color('revious task', MAGENTA),
+        "n": color('go to ', MAGENTA) + color('n', GREEN) + color('ext task', MAGENTA),
         "x": (
             color('collapse past e', MAGENTA) + color('x', GREEN) + color('tensions', MAGENTA)
             if show_past_extensions
@@ -209,8 +209,6 @@ def build_actions_line(
     }
     order = [key for key in ALL_ACTIONS if key in allowed and not (mode == "personal" and key == "s")]
     if shortcuts_screen:
-        for key in ("p", "n"):
-            labels[key] = color("go to ", MAGENTA) + labels[key] + color(" task", MAGENTA)
         return '\n'.join([
             bold("Actions"), "",
             *(labels[key] for key in order),

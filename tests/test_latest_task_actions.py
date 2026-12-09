@@ -14,7 +14,7 @@ class LatestTaskActionsTests(unittest.TestCase):
 
     def test_navigation_actions_appear_before_quit(self):
         line = view_latest_task.build_actions_line(can_go_previous=True, can_go_next=True)
-        self.assertTrue(self.strip_ansi(line).endswith("previous | next | quit"))
+        self.assertTrue(self.strip_ansi(line).endswith("go to previous task | go to next task | quit"))
 
     def test_task_navigation_follows_list_order_and_stops_at_edges(self):
         tasks = [{"id": key, "name": name} for key, name in (

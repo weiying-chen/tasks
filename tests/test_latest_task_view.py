@@ -12,7 +12,7 @@ class LatestTaskViewTests(unittest.TestCase):
     def test_live_footer_keeps_full_actions_in_shortcuts_screen(self):
         tasks = [{"id": "1", "name": "Older task"}, {"id": "2", "name": "Current task"}]
         live = self.strip_ansi(view_latest_task.build_task_view(tasks, show_navigation=True))
-        self.assertIn("previous | list actions", live)
+        self.assertIn("go to previous task | list actions", live)
         self.assertNotIn("create task", live)
         shortcuts = self.strip_ansi(view_latest_task.build_task_view(
             tasks, show_navigation=True, show_shortcuts=True,
