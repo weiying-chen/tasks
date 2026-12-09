@@ -162,6 +162,8 @@ def build_actions_line(
     can_go_next: bool = False,
     has_past_extensions: bool = False,
     show_past_extensions: bool = False,
+    compact: bool = False,
+    shortcuts_screen: bool = False,
 ) -> str:
     mode = detect_action_mode(input_file)
     allowed = set(allowed_actions_for_mode(mode))
@@ -206,6 +208,16 @@ def build_actions_line(
         "q": color('q', GREEN) + color('uit', MAGENTA),
     }
     order = [key for key in ALL_ACTIONS if key in allowed and not (mode == "personal" and key == "s")]
+    if shortcuts_screen:
+        return '\n'.join([
+            bold("Actions"), "",
+            *(labels[key] for key in order),
+            color("b", GREEN) + color("ack to task", MAGENTA),
+        ])
+    if compact:
+        shortcuts = [labels[key] for key in ("p", "n") if key in allowed]
+        shortcuts.append(color("l", GREEN) + color("ist actions", MAGENTA))
+        return color(" | ", MAGENTA).join(shortcuts)
     return color('Actions: ', MAGENTA) + color(' | ', MAGENTA).join(labels[key] for key in order)
 
 
@@ -1176,6 +1188,7 @@ def build_task_view(
     submitted_review_months: set[str] | None = None,
     show_navigation: bool = False,
     show_past_extensions: bool = False,
+    show_shortcuts: bool = False,
 ) -> str:
     if now_local is None:
         now_local = datetime.now(TZ_TAIPEI)
@@ -1230,12 +1243,17 @@ def build_task_view(
     if not lines or lines[-1] != '':
         lines.append('')
     previous_id, next_id = task_neighbors(tasks, selected, program) if show_navigation else (None, None)
-    lines.append(build_actions_line(
+    actions = build_actions_line(
         input_file, selected_task=selected, review_pending=review_pending,
         can_go_previous=previous_id is not None, can_go_next=next_id is not None,
         has_past_extensions=show_navigation and bool(past_items),
         show_past_extensions=show_past_extensions,
-    ))
+        compact=show_navigation,
+        shortcuts_screen=show_shortcuts,
+    )
+    if show_shortcuts:
+        return actions + "\n"
+    lines.append(actions)
     return '\n'.join(lines).rstrip() + '\n'
 
 
@@ -1297,6 +1315,7 @@ def main():
 
     show_notes = False
     show_past_extensions = False
+    show_shortcuts = False
     input_file = str(in_path.resolve())
     base_allowed_actions = set(allowed_actions_for_mode(detect_action_mode(input_file)))
     selected_id = args.id
@@ -1314,6 +1333,7 @@ def main():
             submitted_review_months=load_submitted_review_months(monthly_review_state),
             show_navigation=not args.once,
             show_past_extensions=show_past_extensions,
+            show_shortcuts=show_shortcuts,
         )
 
     if args.once:
@@ -1344,6 +1364,9 @@ def main():
             ready, _, _ = select.select([sys.stdin], [], [], interval)
             if ready:
                 ch = os.read(stdin_fd, 1)
+                if ch in (b"l", b"?"):
+                    show_shortcuts = not show_shortcuts
+                    continue
                 if ch == b"q":
                     break
                 if ch == b"\x1b":
@@ -1355,6 +1378,12 @@ def main():
                                 part = os.read(stdin_fd, 1)
                                 if not part or b"@" <= part <= b"~":
                                     break
+                    else:
+                        show_shortcuts = False
+                    continue
+                if show_shortcuts:
+                    if ch == b"b":
+                        show_shortcuts = False
                     continue
                 if ch in (b"p", b"n", b"[", b"]"):
                     data = json.loads(in_path.read_text(encoding="utf-8"))

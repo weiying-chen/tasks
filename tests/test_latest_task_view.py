@@ -9,6 +9,19 @@ import view_latest_task
 
 
 class LatestTaskViewTests(unittest.TestCase):
+    def test_live_footer_keeps_full_actions_in_shortcuts_screen(self):
+        tasks = [{"id": "1", "name": "Older task"}, {"id": "2", "name": "Current task"}]
+        live = self.strip_ansi(view_latest_task.build_task_view(tasks, show_navigation=True))
+        self.assertIn("previous | list actions", live)
+        self.assertNotIn("create task", live)
+        shortcuts = self.strip_ansi(view_latest_task.build_task_view(
+            tasks, show_navigation=True, show_shortcuts=True,
+        ))
+        self.assertTrue(shortcuts.startswith("Actions\n"))
+        self.assertIn("\ncreate task\n", shortcuts)
+        self.assertTrue(shortcuts.endswith("\nback to task\n"))
+        self.assertNotIn("Name:", shortcuts)
+
     def test_past_extensions_leaves_one_blank_line_after_notes(self):
         now = datetime(2026, 12, 9, 12, tzinfo=timezone(timedelta(hours=8)))
         tasks = [{"notes": ["Main task note"], "stages": [{"extensions": [
@@ -31,9 +44,9 @@ class LatestTaskViewTests(unittest.TestCase):
         expanded = view_latest_task.build_task_view(tasks, now_local=now, show_past_extensions=True)
         self.assertIn("Earlier post", expanded)
         interactive = self.strip_ansi(view_latest_task.build_task_view(
-            tasks, now_local=now, show_navigation=True,
+            tasks, now_local=now, show_navigation=True, show_shortcuts=True,
         ))
-        self.assertIn("expand past extensions | quit", interactive)
+        self.assertIn("expand past extensions\nquit", interactive)
         self.assertNotIn("x to expand", interactive)
 
     @staticmethod
