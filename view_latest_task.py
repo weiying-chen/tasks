@@ -217,7 +217,7 @@ def build_actions_line(
     if compact:
         shortcuts = [labels[key] for key in ("p", "n") if key in allowed]
         shortcuts.append(color("l", GREEN) + color("ist actions", MAGENTA))
-        return color(" | ", MAGENTA).join(shortcuts)
+        return color("Actions: ", MAGENTA) + color(" | ", MAGENTA).join(shortcuts)
     return color('Actions: ', MAGENTA) + color(' | ', MAGENTA).join(labels[key] for key in order)
 
 
