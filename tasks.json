@@ -3211,5 +3211,21 @@
       }
     ],
     "sourceText": "請 Alex Chen 翻譯人文講堂(教你輕鬆完勝年節焦慮 - 吳姵瑩) 3 個短版, 長度17分, 預計翻譯13時36分(1天5時36分), 從12/7（一）08:32起算，deadline為12/8(二) 15:08，謝謝！"
+  },
+  {
+    "id": "114",
+    "name": "大愛學漢醫(支氣管擴張症 中醫有解)",
+    "type": "subs",
+    "contentSeconds": 360,
+    "assigner": "Evelyn",
+    "stages": [
+      {
+        "assignee": "Alex Chen",
+        "startAt": "2026-12-09T07:01:00Z",
+        "deadline": "2026-12-10T02:49:00Z",
+        "workMinutes": 288
+      }
+    ],
+    "sourceText": "請 Alex Chen 翻譯大愛學漢醫(支氣管擴張症 中醫有解) , 長度6分, 預計翻譯4時48分,  從12/9（三）15:01起算, deadline 為12/10(四)10:49, 謝謝！"
   }
 ]
