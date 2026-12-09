@@ -3201,7 +3201,8 @@
             "name": "提娃那慈少備餐",
             "type": "news",
             "startAt": "2026-12-09T02:27:00Z",
-            "workMinutes": 140,
+            "deadline": "2026-12-09T05:03:50Z",
+            "workMinutes": 96,
             "contentSeconds": 9300,
             "scheduledDate": "2026-12-11",
             "sourceText": "Alex Chen：提娃那慈少備餐 2:35"
