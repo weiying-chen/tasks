@@ -7,6 +7,20 @@ import view_latest_task
 
 
 class LatestTaskActionsTests(unittest.TestCase):
+    def test_navigation_actions_appear_before_quit(self):
+        line = view_latest_task.build_actions_line(can_go_previous=True, can_go_next=True)
+        self.assertTrue(self.strip_ansi(line).endswith("previous | next | quit"))
+
+    def test_task_navigation_follows_list_order_and_stops_at_edges(self):
+        tasks = [{"id": key, "name": name} for key, name in (
+            ("9", "人文講堂(甲)"), ("2", "心靈講座(乙)"), ("7", "人文講堂(丙)"),
+        )]
+        neighbors = view_latest_task.task_neighbors
+        self.assertEqual(neighbors(tasks, tasks[-1]), ("2", None))
+        self.assertEqual(neighbors(tasks, tasks[1]), ("9", "7"))
+        self.assertEqual(neighbors(tasks, tasks[0]), (None, "2"))
+        self.assertEqual(neighbors(tasks, tasks[-1], "人文講堂"), ("9", None))
+
     @mock.patch("view_latest_task.subprocess.run")
     def test_copy_to_clipboard_waits_for_success(self, run_mock):
         view_latest_task.copy_to_clipboard("copied text")

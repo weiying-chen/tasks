@@ -70,9 +70,9 @@ STATUS_LABEL_COLORS = {
     "Error": RED,
 }
 
-PERSONAL_ACTIONS = ("t", "h", "e", "f", "n", "v", "r", "q")
+PERSONAL_ACTIONS = ("t", "h", "e", "f", "N", "v", "r", "q")
 COWORKER_ACTIONS = ("t", "a", "s", "d", "q")
-ALL_ACTIONS = ("t", "h", "a", "s", "e", "f", "n", "d", "v", "m", "r", "q")
+ALL_ACTIONS = ("t", "h", "a", "s", "e", "f", "N", "d", "v", "m", "r", "p", "n", "q")
 
 
 def review_state_path() -> Path:
@@ -158,10 +158,16 @@ def build_actions_line(
     input_file: str | None = None,
     selected_task: dict | None = None,
     review_pending: bool = False,
+    can_go_previous: bool = False,
+    can_go_next: bool = False,
 ) -> str:
     mode = detect_action_mode(input_file)
     allowed = set(allowed_actions_for_mode(mode))
-    allowed.difference_update({"n", "v"})
+    allowed.difference_update({"N", "v"})
+    if can_go_previous:
+        allowed.add("p")
+    if can_go_next:
+        allowed.add("n")
     if "f" in allowed and latest_news_extension(selected_task) is None:
         allowed.discard("f")
     if "h" in allowed and not can_handoff_task(selected_task, input_file=input_file):
@@ -182,7 +188,8 @@ def build_actions_line(
         ),
         "e": color('add ', MAGENTA) + color('e', GREEN) + color('xtensions', MAGENTA),
         "f": color('set news ', MAGENTA) + color('f', GREEN) + color('inish time', MAGENTA),
-        "n": color('add ', MAGENTA) + color('n', GREEN) + color('otes', MAGENTA),
+        "p": color('p', GREEN) + color('revious', MAGENTA),
+        "n": color('n', GREEN) + color('ext', MAGENTA),
         "d": color('confirm ', MAGENTA) + color('d', GREEN) + color('eadline extension', MAGENTA),
         "v": color('toggle ', MAGENTA) + color('v', GREEN) + color('iew notes', MAGENTA),
         "m": color('copy ', MAGENTA) + color('m', GREEN) + color('essage', MAGENTA),
@@ -263,6 +270,22 @@ def get_view_task(tasks: list[dict], task_id: str | None = None, program: str | 
         return None
     latest = tasks[-1]
     return latest if isinstance(latest, dict) else None
+
+
+def task_neighbors(tasks: list[dict], selected: dict, program: str | None = None) -> tuple[str | None, str | None]:
+    ids = [
+        task["id"] for task in tasks
+        if isinstance(task, dict) and isinstance(task.get("id"), str) and task["id"]
+        and (not program or get_task_program_name(task) == program.strip())
+    ]
+    selected_id = selected.get("id")
+    if selected_id not in ids:
+        return None, None
+    index = ids.index(selected_id)
+    return (
+        ids[index - 1] if index > 0 else None,
+        ids[index + 1] if index + 1 < len(ids) else None,
+    )
 
 
 def build_add_to_latest_command(
@@ -1129,6 +1152,7 @@ def build_task_view(
     show_subtask_notes: bool = False,
     input_file: str | None = None,
     submitted_review_months: set[str] | None = None,
+    show_navigation: bool = False,
 ) -> str:
     if now_local is None:
         now_local = datetime.now(TZ_TAIPEI)
@@ -1175,11 +1199,11 @@ def build_task_view(
         lines.append(status)
     if not lines or lines[-1] != '':
         lines.append('')
-    lines.append(
-        build_actions_line(
-            input_file, selected_task=selected, review_pending=review_pending
-        )
-    )
+    previous_id, next_id = task_neighbors(tasks, selected, program) if show_navigation else (None, None)
+    lines.append(build_actions_line(
+        input_file, selected_task=selected, review_pending=review_pending,
+        can_go_previous=previous_id is not None, can_go_next=next_id is not None,
+    ))
     return '\n'.join(lines).rstrip() + '\n'
 
 
@@ -1242,18 +1266,20 @@ def main():
     show_notes = False
     input_file = str(in_path.resolve())
     base_allowed_actions = set(allowed_actions_for_mode(detect_action_mode(input_file)))
+    selected_id = args.id
 
     def render_once(status: str = ""):
         data = json.loads(in_path.read_text(encoding='utf-8'))
         tasks = normalize_tasks(data)
         return build_task_view(
             tasks,
-            task_id=args.id,
+            task_id=selected_id,
             program=args.program,
             status=status,
             show_subtask_notes=show_notes,
             input_file=input_file,
             submitted_review_months=load_submitted_review_months(monthly_review_state),
+            show_navigation=not args.once,
         )
 
     if args.once:
@@ -1286,6 +1312,29 @@ def main():
                 ch = os.read(stdin_fd, 1)
                 if ch == b"q":
                     break
+                if ch == b"\x1b":
+                    # Consume terminal escape sequences so arrow keys do not trigger '['.
+                    if select.select([stdin_fd], [], [], 0.03)[0]:
+                        prefix = os.read(stdin_fd, 1)
+                        if prefix in (b"[", b"O"):
+                            while select.select([stdin_fd], [], [], 0.03)[0]:
+                                part = os.read(stdin_fd, 1)
+                                if not part or b"@" <= part <= b"~":
+                                    break
+                    continue
+                if ch in (b"p", b"n", b"[", b"]"):
+                    data = json.loads(in_path.read_text(encoding="utf-8"))
+                    tasks = normalize_tasks(data)
+                    selected = get_view_task(tasks, task_id=selected_id, program=args.program)
+                    if selected is not None:
+                        previous_id, next_id = task_neighbors(tasks, selected, args.program)
+                        destination = previous_id if ch in (b"p", b"[") else next_id
+                        if destination:
+                            default_task = get_view_task(tasks, task_id=args.id, program=args.program)
+                            selected_id = args.id if default_task and default_task.get("id") == destination else destination
+                            status = ""
+                            status_until = 0.0
+                    continue
                 action_at = time.monotonic()
                 if not should_accept_action(ch, last_action, action_at):
                     continue
@@ -1325,7 +1374,7 @@ def main():
                     try:
                         data = json.loads(in_path.read_text(encoding='utf-8'))
                         tasks = normalize_tasks(data)
-                        selected_task = get_view_task(tasks, task_id=args.id, program=args.program)
+                        selected_task = get_view_task(tasks, task_id=selected_id, program=args.program)
                         selected_id = str(selected_task.get("id") or "").strip() if isinstance(selected_task, dict) else ""
                         if not selected_id:
                             status = format_status_text("Error: No selected task id found.")
@@ -1357,7 +1406,7 @@ def main():
                     try:
                         data = json.loads(in_path.read_text(encoding='utf-8'))
                         tasks = normalize_tasks(data)
-                        selected_task = get_view_task(tasks, task_id=args.id, program=args.program)
+                        selected_task = get_view_task(tasks, task_id=selected_id, program=args.program)
                         selected_id = str(selected_task.get("id") or "").strip() if isinstance(selected_task, dict) else ""
                         if not selected_id:
                             status = format_status_text("Error: No selected task id found.")
@@ -1389,7 +1438,7 @@ def main():
                     try:
                         data = json.loads(in_path.read_text(encoding='utf-8'))
                         tasks = normalize_tasks(data)
-                        selected_task = get_view_task(tasks, task_id=args.id, program=args.program)
+                        selected_task = get_view_task(tasks, task_id=selected_id, program=args.program)
                         selected_id = str(selected_task.get("id") or "").strip() if isinstance(selected_task, dict) else ""
                         if not selected_id:
                             status = format_status_text("Error: No selected task id found.")
@@ -1428,7 +1477,7 @@ def main():
                     try:
                         data = json.loads(in_path.read_text(encoding="utf-8"))
                         tasks = normalize_tasks(data)
-                        selected_task = get_view_task(tasks, task_id=args.id, program=args.program)
+                        selected_task = get_view_task(tasks, task_id=selected_id, program=args.program)
                         if not can_handoff_task(selected_task, input_file=input_file):
                             status = format_status_text("Error: Selected task cannot be handed off.")
                             status_until = time.time() + STATUS_TTL_SECONDS
@@ -1462,7 +1511,7 @@ def main():
                     try:
                         data = json.loads(in_path.read_text(encoding="utf-8"))
                         tasks = normalize_tasks(data)
-                        selected_task = get_view_task(tasks, task_id=args.id, program=args.program)
+                        selected_task = get_view_task(tasks, task_id=selected_id, program=args.program)
                         if not isinstance(selected_task, dict):
                             status = format_status_text("Error: Selected task is invalid.")
                             status_until = time.time() + STATUS_TTL_SECONDS
@@ -1480,7 +1529,7 @@ def main():
                             json.dumps(normalized_tasks, ensure_ascii=False, indent=2) + "\n",
                             encoding="utf-8",
                         )
-                        updated_task = get_view_task(normalize_tasks(normalized_tasks), task_id=args.id, program=args.program)
+                        updated_task = get_view_task(normalize_tasks(normalized_tasks), task_id=selected_id, program=args.program)
                         deadline = final_deadline_local(updated_task) if isinstance(updated_task, dict) else None
                         deadline_text = format_message_date(deadline) if deadline else "unknown"
                         status = format_status_text(
@@ -1491,11 +1540,11 @@ def main():
                     except Exception as exc:
                         status = format_status_text(f"Error: Set latest news finish time failed: {exc}")
                         status_until = time.time() + STATUS_TTL_SECONDS
-                if ch == b"n" and "n" in base_allowed_actions:
+                if ch == b"N" and "N" in base_allowed_actions:
                     try:
                         data = json.loads(in_path.read_text(encoding='utf-8'))
                         tasks = normalize_tasks(data)
-                        selected_task = get_view_task(tasks, task_id=args.id, program=args.program)
+                        selected_task = get_view_task(tasks, task_id=selected_id, program=args.program)
                         if not isinstance(selected_task, dict):
                             status = format_status_text("Error: Selected task is invalid.")
                             status_until = time.time() + STATUS_TTL_SECONDS
@@ -1562,7 +1611,7 @@ def main():
                     try:
                         data = json.loads(in_path.read_text(encoding='utf-8'))
                         tasks = normalize_tasks(data)
-                        selected_task = get_view_task(tasks, task_id=args.id, program=args.program)
+                        selected_task = get_view_task(tasks, task_id=selected_id, program=args.program)
                         if not isinstance(selected_task, dict):
                             status = format_status_text("Error: Selected task is invalid.")
                             status_until = time.time() + STATUS_TTL_SECONDS
@@ -1588,7 +1637,7 @@ def main():
                             )
                             data = json.loads(in_path.read_text(encoding='utf-8'))
                             tasks = normalize_tasks(data)
-                            selected_task = get_view_task(tasks, task_id=args.id, program=args.program)
+                            selected_task = get_view_task(tasks, task_id=selected_id, program=args.program)
                             if not isinstance(selected_task, dict):
                                 status = format_status_text("Error: Selected task is invalid.")
                                 status_until = time.time() + STATUS_TTL_SECONDS
@@ -1603,7 +1652,7 @@ def main():
                     try:
                         data = json.loads(in_path.read_text(encoding='utf-8'))
                         tasks = normalize_tasks(data)
-                        selected_task = get_view_task(tasks, task_id=args.id, program=args.program)
+                        selected_task = get_view_task(tasks, task_id=selected_id, program=args.program)
                         latest_id = str(selected_task.get("id") or "").strip() if isinstance(selected_task, dict) else ""
                         if not latest_id:
                             status = format_status_text("Error: No selected task id found.")
