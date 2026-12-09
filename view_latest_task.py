@@ -70,9 +70,9 @@ STATUS_LABEL_COLORS = {
     "Error": RED,
 }
 
-PERSONAL_ACTIONS = ("t", "h", "e", "f", "N", "v", "r", "q")
+PERSONAL_ACTIONS = ("t", "h", "e", "f", "v", "r", "q")
 COWORKER_ACTIONS = ("t", "a", "s", "d", "q")
-ALL_ACTIONS = ("t", "h", "a", "s", "e", "f", "N", "d", "v", "m", "r", "p", "n", "q")
+ALL_ACTIONS = ("t", "h", "a", "s", "e", "f", "d", "v", "m", "r", "p", "n", "q")
 
 
 def review_state_path() -> Path:
@@ -163,7 +163,7 @@ def build_actions_line(
 ) -> str:
     mode = detect_action_mode(input_file)
     allowed = set(allowed_actions_for_mode(mode))
-    allowed.difference_update({"N", "v"})
+    allowed.discard("v")
     if can_go_previous:
         allowed.add("p")
     if can_go_next:

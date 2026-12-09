@@ -7,6 +7,11 @@ import view_latest_task
 
 
 class LatestTaskActionsTests(unittest.TestCase):
+    def test_add_notes_shortcut_is_disabled(self):
+        for mode in ("personal", "coworker", "all"):
+            with self.subTest(mode=mode):
+                self.assertNotIn("N", view_latest_task.allowed_actions_for_mode(mode))
+
     def test_navigation_actions_appear_before_quit(self):
         line = view_latest_task.build_actions_line(can_go_previous=True, can_go_next=True)
         self.assertTrue(self.strip_ansi(line).endswith("previous | next | quit"))
