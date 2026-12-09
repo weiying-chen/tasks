@@ -25,6 +25,7 @@ class LatestTaskViewTests(unittest.TestCase):
         ]}]}]
         collapsed = self.strip_ansi(view_latest_task.build_task_view(tasks, now_local=now))
         self.assertIn("Past extensions (1)", collapsed)
+        self.assertIn("Extensions (1)", collapsed)
         self.assertIn("Today's post", collapsed)
         self.assertNotIn("Earlier post", collapsed)
         expanded = view_latest_task.build_task_view(tasks, now_local=now, show_past_extensions=True)

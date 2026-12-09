@@ -1141,7 +1141,7 @@ def render_task_block(
         extension_items = visible_extension_items(task, now_local)
         if extension_items:
             lines.append('')
-            lines.append(bold('Extensions'))
+            lines.append(bold(f'Extensions ({len(extension_items)})'))
             lines.append('')
             for item in extension_items:
                 render_extension_block(
