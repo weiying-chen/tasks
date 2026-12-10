@@ -290,8 +290,8 @@ def parse_known_program_pipe_title_line(line: str) -> tuple[str, str] | None:
     if not match:
         return None
 
-    body = match.group("body").strip().strip("｜|").strip()
-    parts = [part.strip() for part in re.split(r"[｜|]", body) if part.strip()]
+    body = match.group("body").strip().strip("｜|∣").strip()
+    parts = [part.strip() for part in re.split(r"[｜|∣]", body) if part.strip()]
     if len(parts) < 2:
         return None
 
