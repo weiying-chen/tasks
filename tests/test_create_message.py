@@ -5,6 +5,17 @@ import create_message
 
 
 class CreateMessageTests(unittest.TestCase):
+    def test_single_episode_submission_messages_omit_clip_number(self):
+        task = {"name": "大愛學漢醫(支氣管擴張症 中醫有解)"}
+        self.assertEqual(
+            create_message.format_subs_draft_submission_message(task),
+            "翻譯好...\n『大愛學漢醫_支氣管擴張症 中醫有解』\n...謝謝~",
+        )
+        self.assertEqual(
+            create_message.format_subs_final_submission_message(task),
+            "附上...\n『大愛學漢醫_支氣管擴張症 中醫有解』\n...的定稿及相關圖片。謝謝~",
+        )
+
     def test_deadline_window_keeps_baseline_and_shifts_extension_for_day_off(self):
         task = {
             "deadline": "2026-11-17T02:36:00Z",

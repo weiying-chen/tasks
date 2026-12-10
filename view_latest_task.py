@@ -28,7 +28,7 @@ from create_message import (
     is_self_owned_task,
     parse_deadline_transition_message,
     parse_task_assignment_task_name,
-    parse_short_clip_task_name,
+    parse_subs_submission_task_name,
 )
 from text_to_json import (
     format_known_program_pipe_titles,
@@ -761,7 +761,7 @@ def build_message_target_options(
         options.append(("posts-completion", "Posts completion message"))
     if isinstance(latest_task, dict) and get_task_type(latest_task) == "subs":
         try:
-            parse_short_clip_task_name(str(latest_task.get("name") or ""))
+            parse_subs_submission_task_name(str(latest_task.get("name") or ""))
         except ValueError:
             pass
         else:

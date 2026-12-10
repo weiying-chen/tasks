@@ -296,38 +296,46 @@ def parse_task_assignment_task_name(task_name: str) -> tuple[str, str, list[str]
     return count, program, episodes
 
 
-def parse_short_clip_task_name(task_name: str) -> tuple[str, int]:
+def parse_subs_submission_task_name(task_name: str) -> tuple[str, int | None]:
     match = re.match(
         r"^\s*(?P<program>.+?)\s*[（(](?P<title>.+?)[）)]\s*"
-        r"(?P<count>\d+)\s*個\s*短版\s*$",
+        r"(?:(?P<count>\d+)\s*個\s*短版)?\s*$",
         str(task_name or ""),
     )
     if not match:
-        raise ValueError("Task name does not match the short-clip naming pattern.")
+        raise ValueError("Task name does not match the subtitle submission naming pattern.")
     program = match.group("program").strip()
     title = match.group("title").strip()
-    count = int(match.group("count"))
-    if not program or not title or count <= 0:
+    count_text = match.group("count")
+    count = int(count_text) if count_text is not None else None
+    if not program or not title or count == 0:
         raise ValueError("Task name is missing its programme, title, or clip count.")
+    if count is None and (
+        re.match(r"(?:\d+|[零一二三四五六七八九十百千兩]+)\s*集", program)
+        or re.search(r"[+＋]", title)
+    ):
+        raise ValueError("Task name describes an episode batch.")
     return f"{program}_{title}", count
 
 
-def short_clip_submission_filenames(task: dict) -> list[str]:
+def subs_submission_filenames(task: dict) -> list[str]:
     task_name = str(task.get("name") or "").strip()
     if not task_name:
         raise ValueError("Task is missing its name.")
-    base_name, count = parse_short_clip_task_name(task_name)
+    base_name, count = parse_subs_submission_task_name(task_name)
+    if count is None:
+        return [f"『{base_name}』"]
     return [f"『{base_name} [{index}]』" for index in range(1, count + 1)]
 
 
 def format_subs_draft_submission_message(task: dict) -> str:
-    filenames = short_clip_submission_filenames(task)
+    filenames = subs_submission_filenames(task)
     filename_list = "\n".join(filenames)
     return f"翻譯好...\n{filename_list}\n...謝謝~"
 
 
 def format_subs_final_submission_message(task: dict) -> str:
-    filenames = short_clip_submission_filenames(task)
+    filenames = subs_submission_filenames(task)
     filename_list = "\n".join(filenames)
     return f"附上...\n{filename_list}\n...的定稿及相關圖片。謝謝~"
 
